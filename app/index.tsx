@@ -1,11 +1,15 @@
 import { Button } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
+import { Input } from '@/components/ui/input';
 import { Text } from '@/components/ui/text';
+import { useMutation, useQuery } from 'convex/react';
 import { Link, Stack } from 'expo-router';
 import { MoonStarIcon, StarIcon, SunIcon } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import * as React from 'react';
-import { Image, type ImageStyle, View } from 'react-native';
+import { Alert, Image, type ImageStyle, ScrollView, ScrollViewBase, View } from 'react-native';
+import { api } from '@/convex/_generated/api';
+import { Checkbox } from '@/components/ui/checkbox';
 
 const LOGO = {
   light: require('@/assets/images/react-native-reusables-light.png'),
@@ -13,7 +17,7 @@ const LOGO = {
 };
 
 const SCREEN_OPTIONS = {
-  title: 'React Native Reusables',
+  title: 'ToDo Glorified Version',
   headerTransparent: true,
   headerRight: () => <ThemeToggle />,
 };
@@ -25,12 +29,57 @@ const IMAGE_STYLE: ImageStyle = {
 
 export default function Screen() {
   const { colorScheme } = useColorScheme();
+  const [taskInput, setTaskInput] = React.useState<string>('');
+  // const [tasks, setTasks] = React.useState<string[]>([]);
 
+  const todoMutation = useMutation(api.addTodo.addTodo);
+  const dbTasks = useQuery(api.tasks.get);
+
+  function submitTask() {
+    if (!taskInput.trim()) {
+      Alert.alert('Task Cannot be empty');
+      return;
+    }
+
+    // setTasks((prev) => [...prev, taskInput]);
+    setTaskInput('');
+    const newTodo = todoMutation({ task: taskInput });
+    console.log(newTodo);
+  }
+
+  // type task = {
+  //   _id: string;
+  //   _creationTime: number;
+  //   tasks: string;
+  //   isCompleted: boolean;
+  // }[];
+  
   return (
     <>
       <Stack.Screen options={SCREEN_OPTIONS} />
       <View className="flex-1 items-center justify-center gap-8 p-4">
-        <Image source={LOGO[colorScheme ?? 'light']} style={IMAGE_STYLE} resizeMode="contain" />
+        <Text>Tasks</Text>
+        <Input
+          defaultValue={taskInput}
+          onChangeText={(text) => setTaskInput(text)}
+          keyboardType="default"
+          placeholder="Task"
+        />
+        <Button onPress={submitTask}>
+          <Text>Add todo</Text>
+        </Button>
+        <ScrollView>
+          {dbTasks ? (
+            dbTasks.map((el, idx) => (
+              <View key={idx}>
+                <Text>{el.tasks}</Text>
+              </View>
+            ))
+          ) : (
+            <Text> "No Tasks" </Text>
+          )}
+        </ScrollView>
+        {/* <Image source={LOGO[colorScheme ?? 'light']} style={IMAGE_STYLE} resizeMode="contain" />
         <View className="gap-2 p-4">
           <Text className="ios:text-foreground font-mono text-sm text-muted-foreground">
             1. Edit <Text variant="code">app/index.tsx</Text> to get started.
@@ -51,7 +100,7 @@ export default function Screen() {
               <Icon as={StarIcon} />
             </Button>
           </Link>
-        </View>
+        </View> */}
       </View>
     </>
   );
