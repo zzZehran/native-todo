@@ -8,7 +8,9 @@
  * @module
  */
 
-import type * as addTodo from "../addTodo.js";
+import type * as addCard from "../addCard.js";
+import type * as cards from "../cards.js";
+import type * as checkTodo from "../checkTodo.js";
 import type * as tasks from "../tasks.js";
 
 import type {
@@ -18,7 +20,9 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
-  addTodo: typeof addTodo;
+  addCard: typeof addCard;
+  cards: typeof cards;
+  checkTodo: typeof checkTodo;
   tasks: typeof tasks;
 }>;
 
